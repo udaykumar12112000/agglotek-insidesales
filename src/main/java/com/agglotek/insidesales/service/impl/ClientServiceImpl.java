@@ -17,23 +17,30 @@ public class ClientServiceImpl implements IClientService {
     private ClientRepository clientRepository;
 
     public Client saveClient(Client client) {
+        if (client.getArchive() == null) {
+            client.setArchive(false);
+        }
         return clientRepository.save(client);
     }
 
     public List<Client> getAllClients() {
-        return clientRepository.findAll();
+        return clientRepository.findByArchiveFalse();
+    }
+
+    public List<Client> getArchivedClients() {
+        return clientRepository.findByArchiveTrue();
     }
 
     public List<Client> getClientsByUserId(Integer userId) {
-        return clientRepository.findByUserId(userId);
+        return clientRepository.findByUserIdAndArchiveFalse(userId);
     }
 
     public List<Client> getUnassignedClients() {
-        return clientRepository.findByAssignedSalesUserIdIsNull();
+        return clientRepository.findByAssignedSalesUserIdIsNullAndArchiveFalse();
     }
 
     public List<Client> getClientsByAssignedSalesUserId(Integer userId) {
-        return clientRepository.findByAssignedSalesUserId(userId);
+        return clientRepository.findByAssignedSalesUserIdAndArchiveFalse(userId);
     }
 
     public ApiResponse editClient(Client clientData) {
@@ -91,6 +98,24 @@ public class ClientServiceImpl implements IClientService {
 
         clientRepository.save(existingClient);
         return new ApiResponse(true, "Client updated successfully!", existingClient);
+    }
+
+    public ApiResponse deleteClient(Client clientData) {
+
+        if (clientData == null || clientData.getClientId() == null) {
+            return new ApiResponse(false, "Client ID is required");
+        }
+
+        Optional<Client> optionalClient = clientRepository.findById(clientData.getClientId());
+        if (!optionalClient.isPresent()) {
+            return new ApiResponse(false, "Client not found");
+        }
+
+        Client existingClient = optionalClient.get();
+        existingClient.setArchive(true);
+
+        clientRepository.save(existingClient);
+        return new ApiResponse(true, "Client deleted successfully!", existingClient);
     }
 
     @Override

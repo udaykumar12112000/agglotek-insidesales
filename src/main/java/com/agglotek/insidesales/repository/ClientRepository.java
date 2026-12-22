@@ -13,6 +13,12 @@ import java.util.Optional;
     public interface ClientRepository extends JpaRepository<Client, Integer> {
          List<Client> findByUserId(Integer userId);
 
+         List<Client> findByArchiveFalse();
+
+         List<Client> findByArchiveTrue();
+
+         List<Client> findByUserIdAndArchiveFalse(Integer userId);
+
         @Query("SELECT c FROM Client c " +
                 "JOIN Quotation q ON c.clientId = q.clientId " +
                 "JOIN Project p ON q.quotationId = p.quotationId " +
@@ -29,8 +35,12 @@ import java.util.Optional;
         // Case 2: get clients where assigned_sales_user_id is null
         List<Client> findByAssignedSalesUserIdIsNull();
 
+        List<Client> findByAssignedSalesUserIdIsNullAndArchiveFalse();
+
         // Case 3: get clients assigned to a user
         List<Client> findByAssignedSalesUserId(Integer userId);
+
+        List<Client> findByAssignedSalesUserIdAndArchiveFalse(Integer userId);
 
         @Modifying
         @Transactional

@@ -10,11 +10,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.ArrayList;
 import java.util.List;
 
-/** use for local **/
-//@CrossOrigin(
-//        origins = {"http://localhost:4200"},
-//        allowedHeaders = "*"
-//)
+
 @RestController
 @CrossOrigin(
         origins = "http://localhost:4200",
@@ -22,6 +18,13 @@ import java.util.List;
         methods = {RequestMethod.GET, RequestMethod.POST, RequestMethod.PUT, RequestMethod.PATCH, RequestMethod.DELETE, RequestMethod.OPTIONS},
         allowCredentials = "false" // set true only if you use cookies
 )
+
+/** use for local **/
+// @CrossOrigin(
+//        origins = {"http://localhost:4200"},
+//        allowedHeaders = "*"
+// )
+
 @RequestMapping("/api/connectionEng")
 public class ConnectionEngController {
 

@@ -12,9 +12,13 @@ public interface IClientService {
 
     public List<Client> getAllClients();
 
+    public List<Client> getArchivedClients();
+
     public List<Client> getClientsByUserId(Integer userId);
 
     ApiResponse editClient(Client clientData);
+
+    ApiResponse deleteClient(Client clientData);
 
     Client getClientByProjectId(Integer projectId);
 

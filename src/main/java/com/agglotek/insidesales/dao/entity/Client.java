@@ -29,6 +29,9 @@ public class Client {
     @Column(name = "is_fabricator")
     private Boolean isFabricator;
 
+    @Column(name = "archive")
+    private Boolean archive;
+
     @Column(name = "email", length = 100)
     private String email;
 
@@ -234,6 +237,14 @@ public class Client {
         this.isFabricator = isFabricator;
     }
 
+    public Boolean getArchive() {
+        return archive;
+    }
+
+    public void setArchive(Boolean archive) {
+        this.archive = archive;
+    }
+
     @java.lang.Override
     public java.lang.String toString() {
         return "Client{" +
@@ -242,6 +253,7 @@ public class Client {
                 ", assignedSalesUserId=" + assignedSalesUserId +
                 ", name='" + name + '\'' +
                 ", isFabricator=" + isFabricator +
+                ", archive=" + archive +
                 ", email='" + email + '\'' +
                 ", phoneNumber='" + phoneNumber + '\'' +
                 ", alterPhoneNumber='" + alterPhoneNumber + '\'' +

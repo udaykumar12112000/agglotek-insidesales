@@ -22,6 +22,8 @@ public class ApiConstants {
 
     public static final String EDIT_CLIENT = "/editClient";
 
+    public static final String DELETE_CLIENT = "/deleteClient";
+
     public static final String EDIT_CLIENT_CONVO = "editClientConvo";
 
     public static final String GET_CLIENT_BY_PROJECT_ID = "/getClient/{projectId}";

@@ -76,8 +76,30 @@ public class ClientController {
         }
     }
 
+    @PutMapping(ApiConstants.DELETE_CLIENT)
+    public ResponseEntity<ApiResponse> deleteClientData(@RequestBody Client clientData) {
+
+        try {
+            ApiResponse response = clientService.deleteClient(clientData);
+            return ResponseEntity.status(response.isStatus() ? HttpStatus.OK : HttpStatus.BAD_REQUEST)
+                    .body(response);
+        } catch (Exception e) {
+            e.printStackTrace();
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(new ApiResponse(false, "Failed to delete client"));
+        }
+    }
+
     @GetMapping(ApiConstants.GET_CLIENTS)
-    public List<Client> getClients(@RequestParam(required = false) Integer userId) {
+    public List<Client> getClients(
+            @RequestParam(required = false) Integer userId,
+            @RequestParam(required = false) String created,
+            @RequestParam(required = false) String archive) {
+
+        if ("YES".equals(archive)) {
+            return clientService.getArchivedClients();
+        }
+        
 
         // CASE 1: userId not passed → return ALL clients
         if (userId == null) {
@@ -86,6 +108,10 @@ public class ClientController {
         // CASE 2: userId passed as NULL-like value → return unassigned clients
         else if (userId.intValue() == 0) {  // optional: treat 0 as "null" flag
             return clientService.getUnassignedClients();
+        }
+        // CASE 3: created=YES → return clients created by userId
+        else if ("YES".equals(created)) {
+            return clientService.getClientsByUserId(userId);
         }
 
         // CASE 3: userId passed normally → return assigned clients
