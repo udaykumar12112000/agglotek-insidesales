@@ -30,6 +30,8 @@ public class ApiConstants {
 
     public static final String ASSIGN_CLEINTS_TO_SALES = "/assignClients";
 
+    public static final String SEARCH_CLIENT_NAMES = "/searchNames";
+
     //users
     public static final String USER_APIS = "/api/users";
 

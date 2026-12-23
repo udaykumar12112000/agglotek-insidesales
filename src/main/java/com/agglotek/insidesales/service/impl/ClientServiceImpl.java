@@ -2,13 +2,20 @@ package com.agglotek.insidesales.service.impl;
 
 import com.agglotek.insidesales.ApiResponse;
 import com.agglotek.insidesales.dao.entity.Client;
+import com.agglotek.insidesales.dto.ClientNameSuggestionDTO;
 import com.agglotek.insidesales.repository.ClientRepository;
 import com.agglotek.insidesales.service.api.IClientService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 @Service
 public class ClientServiceImpl implements IClientService {
@@ -150,6 +157,133 @@ public class ClientServiceImpl implements IClientService {
 
     public void updateClientToFabricator(Integer clientId) {
         clientRepository.markAsFabricator(clientId);
+    }
+
+    @Override
+    public List<ClientNameSuggestionDTO> searchClientNames(String query) {
+        if (query == null || query.trim().isEmpty()) {
+            return List.of();
+        }
+
+        String queryLower = query.trim().toLowerCase(Locale.ROOT);
+        String[] queryTokens = queryLower.split("\\s+");
+        Set<String> trigrams = extractWordTrigrams(queryTokens);
+
+        List<ClientNameSuggestionDTO> allClients = clientRepository.findAllClientNameSuggestions();
+        Map<String, ScoredClientSuggestion> deduplicated = new LinkedHashMap<>();
+
+        for (ClientNameSuggestionDTO client : allClients) {
+            if (client.getName() == null || client.getName().trim().isEmpty()) {
+                continue;
+            }
+            String trimmedName = client.getName().trim();
+            String nameLower = trimmedName.toLowerCase(Locale.ROOT);
+            ScoredClientSuggestion scored = scoreCandidate(client, trimmedName, nameLower, queryLower, queryTokens, trigrams);
+            if (scored == null) {
+                continue;
+            }
+
+            ScoredClientSuggestion existing = deduplicated.get(nameLower);
+            if (existing == null || (!Boolean.TRUE.equals(client.getArchive()) && Boolean.TRUE.equals(existing.dto.getArchive()))) {
+                deduplicated.put(nameLower, scored);
+            }
+        }
+
+        return deduplicated.values().stream()
+                .sorted(Comparator
+                        .comparingInt((ScoredClientSuggestion s) -> s.tier)
+                        .thenComparing(Comparator.comparingInt((ScoredClientSuggestion s) -> s.matchedTrigrams).reversed())
+                        .thenComparing(s -> Boolean.TRUE.equals(s.dto.getArchive()))
+                        .thenComparing(s -> s.dto.getName(), String.CASE_INSENSITIVE_ORDER))
+                .limit(20)
+                .map(s -> s.dto)
+                .toList();
+    }
+
+    private Set<String> extractWordTrigrams(String[] tokens) {
+        Set<String> trigrams = new LinkedHashSet<>();
+        for (String token : tokens) {
+            if (token.length() < 3) {
+                continue;
+            }
+            for (int i = 0; i <= token.length() - 3; i++) {
+                trigrams.add(token.substring(i, i + 3));
+            }
+        }
+        return trigrams;
+    }
+
+    private ScoredClientSuggestion scoreCandidate(
+            ClientNameSuggestionDTO original,
+            String trimmedName,
+            String nameLower,
+            String queryLower,
+            String[] queryTokens,
+            Set<String> trigrams) {
+        String[] nameWords = nameLower.split("\\s+");
+        int matchedTrigrams = countMatchedTrigrams(nameWords, trigrams);
+
+        int tier;
+        if (nameLower.equals(queryLower)) {
+            tier = 0;
+        } else if (nameLower.startsWith(queryLower)) {
+            tier = 1;
+        } else if (nameLower.contains(queryLower)) {
+            tier = 2;
+        } else if (allTokensMatch(nameLower, queryTokens)) {
+            tier = 3;
+        } else if (matchedTrigrams > 0) {
+            tier = 4;
+        } else {
+            return null;
+        }
+
+        ClientNameSuggestionDTO normalized = new ClientNameSuggestionDTO(
+                original.getClientId(),
+                trimmedName,
+                Boolean.TRUE.equals(original.getArchive())
+        );
+        return new ScoredClientSuggestion(normalized, tier, matchedTrigrams);
+    }
+
+    private boolean allTokensMatch(String nameLower, String[] queryTokens) {
+        if (queryTokens.length <= 1) {
+            return false;
+        }
+        for (String token : queryTokens) {
+            if (!token.isEmpty() && !nameLower.contains(token)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private int countMatchedTrigrams(String[] nameWords, Set<String> trigrams) {
+        if (trigrams.isEmpty()) {
+            return 0;
+        }
+        int count = 0;
+        for (String trigram : trigrams) {
+            for (String word : nameWords) {
+                if (word.contains(trigram)) {
+                    count++;
+                    break;
+                }
+            }
+        }
+        return count;
+    }
+
+    private static final class ScoredClientSuggestion {
+        private final ClientNameSuggestionDTO dto;
+        private final int tier;
+        private final int matchedTrigrams;
+
+        private ScoredClientSuggestion(ClientNameSuggestionDTO dto, int tier, int matchedTrigrams) {
+            this.dto = dto;
+            this.tier = tier;
+            this.matchedTrigrams = matchedTrigrams;
+        }
     }
 }
 

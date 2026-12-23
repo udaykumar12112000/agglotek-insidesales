@@ -2,6 +2,7 @@ package com.agglotek.insidesales.service.api;
 
 import com.agglotek.insidesales.ApiResponse;
 import com.agglotek.insidesales.dao.entity.Client;
+import com.agglotek.insidesales.dto.ClientNameSuggestionDTO;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -29,4 +30,6 @@ public interface IClientService {
     public List<Client> getClientsByAssignedSalesUserId(Integer userId);
 
     public void updateClientToFabricator(Integer clientId);
+
+    List<ClientNameSuggestionDTO> searchClientNames(String query);
 }

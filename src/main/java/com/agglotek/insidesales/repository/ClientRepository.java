@@ -1,6 +1,7 @@
 package com.agglotek.insidesales.repository;
 
 import com.agglotek.insidesales.dao.entity.Client;
+import com.agglotek.insidesales.dto.ClientNameSuggestionDTO;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -52,5 +53,9 @@ import java.util.Optional;
         List<Client> findByAssignedSalesUserIdAndIsFabricatorTrue(Integer userId);
 
         List<Client> findByAssignedSalesUserIdIn(List<Integer> userIds);
+
+        @Query("SELECT new com.agglotek.insidesales.dto.ClientNameSuggestionDTO(c.clientId, c.name, c.archive) " +
+                "FROM Client c WHERE c.name IS NOT NULL AND TRIM(c.name) <> ''")
+        List<ClientNameSuggestionDTO> findAllClientNameSuggestions();
 
     }

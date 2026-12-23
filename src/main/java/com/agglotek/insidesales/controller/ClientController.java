@@ -6,6 +6,7 @@ import com.agglotek.insidesales.dao.entity.Client;
 import com.agglotek.insidesales.dao.entity.ClientConvo;
 import com.agglotek.insidesales.dao.entity.User;
 import com.agglotek.insidesales.dto.ClientConvoDTO;
+import com.agglotek.insidesales.dto.ClientNameSuggestionDTO;
 import com.agglotek.insidesales.repository.ClientRepository;
 import com.agglotek.insidesales.service.api.IClientConvoService;
 import com.agglotek.insidesales.service.api.IClientService;
@@ -39,6 +40,7 @@ import static com.agglotek.insidesales.constants.AppConstants.ADMIN;
 //)
 @RequestMapping(ApiConstants.CLIENT_APIS)
 public class ClientController {
+
 
     @Autowired
     private IClientService clientService;
@@ -183,5 +185,11 @@ public class ClientController {
     @PostMapping(ApiConstants.GET_CLIENT_CONVO_BY_USERS)
     public ResponseEntity<List<ClientConvoDTO>> getConvosByUsers(@RequestBody List<Integer> userIds) {
         return ResponseEntity.ok(clientConvoService.getClientConvoDataByUserIds(userIds));
+    }
+
+    @GetMapping(ApiConstants.SEARCH_CLIENT_NAMES)
+    public ResponseEntity<List<ClientNameSuggestionDTO>> searchClientNames(
+            @RequestParam(value = "query", defaultValue = "") String query) {
+        return ResponseEntity.ok(clientService.searchClientNames(query));
     }
 }

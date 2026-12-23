@@ -146,6 +146,8 @@ CREATE TABLE client_convo (
     FOREIGN KEY (user_id) REFERENCES users(user_id)
 );
 
+ALTER TABLE quotations ADD COLUMN IF NOT EXISTS contact_person_email VARCHAR(150);
+
  CREATE TABLE work_status (
     work_status_id SERIAL PRIMARY KEY,
     user_id INT NOT NULL,
@@ -156,4 +158,6 @@ CREATE TABLE client_convo (
     projects_received INT DEFAULT 0,
     FOREIGN KEY (user_id) REFERENCES users(user_id)
 );
+
+ALTER TABLE quotations ADD COLUMN IF NOT EXISTS contact_person_email VARCHAR(150);
 

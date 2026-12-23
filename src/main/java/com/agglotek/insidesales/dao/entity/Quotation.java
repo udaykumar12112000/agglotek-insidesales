@@ -86,6 +86,9 @@ public class Quotation {
     @Column(name = "contact_person_number", length = 20)
     private String contactPersonNumber;
 
+    @Column(name = "contact_person_email", length = 150)
+    private String contactPersonEmail;
+
     @Column(name = "additional_properties", columnDefinition = "TEXT")
     private String additionalProperties;
 
@@ -287,6 +290,14 @@ public class Quotation {
         this.contactPersonName = contactPersonName;
     }
 
+    public String getContactPersonEmail() {
+        return contactPersonEmail;
+    }
+
+    public void setContactPersonEmail(String contactPersonEmail) {
+        this.contactPersonEmail = contactPersonEmail;
+    }
+
     public String getAdditionalProperties() {
         return additionalProperties;
     }
@@ -329,6 +340,7 @@ public class Quotation {
                 ", connectionEngineeringDescription='" + connectionEngineeringDescription + '\'' +
                 ", contactPersonName='" + contactPersonName + '\'' +
                 ", contactPersonNumber='" + contactPersonNumber + '\'' +
+                ", contactPersonEmail='" + contactPersonEmail + '\'' +
                 ", additionalProperties='" + additionalProperties + '\'' +
                 ", previousStatus='" + previousStatus + '\'' +
                 '}';

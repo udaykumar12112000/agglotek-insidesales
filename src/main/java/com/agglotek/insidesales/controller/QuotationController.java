@@ -73,6 +73,7 @@ public class QuotationController {
         quotation.setNewClient(isNewClient);
         quotation.setContactPersonName(request.getContactPersonName());
         quotation.setContactPersonNumber(request.getContactPersonNumber());
+        quotation.setContactPersonEmail(request.getContactPersonEmail());
         quotation.setEstimatorId(request.getEstimatorId());
         quotation.setCreatedTime(LocalDateTime.now());
         quotation.setUpdatedTime(LocalDateTime.now());
