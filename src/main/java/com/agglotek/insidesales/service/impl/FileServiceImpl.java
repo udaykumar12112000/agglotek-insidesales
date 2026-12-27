@@ -60,6 +60,7 @@ public class FileServiceImpl implements IFileService {
                 extension = originalFilename.substring(originalFilename.lastIndexOf("."));
             }
 
+
             if (referenceNumber.startsWith("PO")) {
                 baseDir = AppConstants.PROJECT_BASE_DIRECTORY;
             } else if (referenceNumber.startsWith("QO")) {
@@ -110,8 +111,9 @@ public class FileServiceImpl implements IFileService {
             return ResponseEntity.ok(new ApiResponse(true, "File uploaded successfully"));
 
         } catch (IOException e) {
+            e.printStackTrace();
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body(new ApiResponse(false, "Upload failed!"));
+                    .body(new ApiResponse(false, "Upload failed: " + e.getMessage()));
         }
     }
 
@@ -303,7 +305,8 @@ public class FileServiceImpl implements IFileService {
             return new ArrayList<>();
         }
 
-        String clientName = clientOpt.get().getName().replaceAll("\\s+", "_");        String safeProjectName = projectName.replaceAll("\\s+", "_");
+        String clientName = clientOpt.get().getName().replaceAll("\\s+", "_");
+        String safeProjectName = projectName.replaceAll("\\s+", "_").replaceAll("[\\\\/:*?\"<>|]", "_").replaceAll("_+$", "");
         String folderName = referenceNumber + "_" + safeProjectName;
 
         String baseDir;

@@ -27,20 +27,28 @@ import java.util.Optional;
 import static com.agglotek.insidesales.constants.AppConstants.ADMIN;
 
 @RestController
- @CrossOrigin(
-         origins = "http://localhost:4200",
-         allowedHeaders = {"Content-Type", "Authorization", "X-Requested-With"},
-         methods = {RequestMethod.GET, RequestMethod.POST, RequestMethod.PUT, RequestMethod.PATCH, RequestMethod.DELETE, RequestMethod.OPTIONS},
-         allowCredentials = "false" // set true only if you use cookies
- )
- /** use for local **/
+// @CrossOrigin(
+//         origins = "http://localhost:4200",
+//         allowedHeaders = {"Content-Type", "Authorization", "X-Requested-With"},
+//         methods = {RequestMethod.GET, RequestMethod.POST, RequestMethod.PUT, RequestMethod.PATCH, RequestMethod.DELETE, RequestMethod.OPTIONS},
+//         allowCredentials = "false" // set true only if you use cookies
+// )
+
+// Use for deployment 
+@CrossOrigin(
+        origins = {"*"},
+        allowedHeaders = "*",
+        methods = {RequestMethod.GET, RequestMethod.POST, RequestMethod.PUT, RequestMethod.PATCH, RequestMethod.DELETE, RequestMethod.OPTIONS},
+        allowCredentials = "false" // set true only if you use cookies
+)
+
+ /** use for local setup **/
 //@CrossOrigin(
 //       origins = {"http://localhost:4200"},
 //       allowedHeaders = "*"
 //)
 @RequestMapping(ApiConstants.CLIENT_APIS)
 public class ClientController {
-
 
     @Autowired
     private IClientService clientService;
@@ -101,7 +109,7 @@ public class ClientController {
         if ("YES".equals(archive)) {
             return clientService.getArchivedClients();
         }
-        
+
 
         // CASE 1: userId not passed → return ALL clients
         if (userId == null) {

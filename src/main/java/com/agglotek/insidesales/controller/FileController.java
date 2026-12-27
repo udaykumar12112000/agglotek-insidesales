@@ -18,12 +18,21 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 
 @RestController
- @CrossOrigin(
-         origins = "http://localhost:4200",
-         allowedHeaders = {"Content-Type", "Authorization", "X-Requested-With"},
-         methods = {RequestMethod.GET, RequestMethod.POST, RequestMethod.PUT, RequestMethod.PATCH, RequestMethod.DELETE, RequestMethod.OPTIONS},
-         allowCredentials = "false" // set true only if you use cookies
- )
+// @CrossOrigin(
+//         origins = "http://localhost:4200",
+//         allowedHeaders = {"Content-Type", "Authorization", "X-Requested-With"},
+//         methods = {RequestMethod.GET, RequestMethod.POST, RequestMethod.PUT, RequestMethod.PATCH, RequestMethod.DELETE, RequestMethod.OPTIONS},
+//         allowCredentials = "false" // set true only if you use cookies
+// )
+
+// for deployment 
+@CrossOrigin(
+        origins = {"*"},
+       allowedHeaders = "*",
+        methods = {RequestMethod.GET, RequestMethod.POST, RequestMethod.PUT, RequestMethod.PATCH, RequestMethod.DELETE, RequestMethod.OPTIONS},
+        allowCredentials = "false" // set true only if you use cookies
+)
+
 /** use for local **/
 //@CrossOrigin(
 //       origins = {"http://localhost:4200"},
@@ -46,8 +55,8 @@ public class FileController {
         try {
             return fileService.uploadPDF(file, clientId, referenceNumber, projectName, type);
         } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new ApiResponse(false, "Upload failed!"));
-
+            e.printStackTrace();
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new ApiResponse(false, "Upload failed: " + e.getMessage()));
         }
     }
 

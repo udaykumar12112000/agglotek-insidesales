@@ -18,16 +18,23 @@ import org.springframework.web.bind.annotation.*;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 import static com.agglotek.insidesales.constants.AppConstants.ADMIN;
 
 @RestController
- @CrossOrigin(
-         origins = "http://localhost:4200",
-         allowedHeaders = {"Content-Type", "Authorization", "X-Requested-With"},
-         methods = {RequestMethod.GET, RequestMethod.POST, RequestMethod.PUT, RequestMethod.PATCH, RequestMethod.DELETE, RequestMethod.OPTIONS},
-         allowCredentials = "false" // set true only if you use cookies
- )
+// @CrossOrigin(
+//         origins = "http://localhost:4200",
+//         allowedHeaders = {"Content-Type", "Authorization", "X-Requested-With"},
+//         methods = {RequestMethod.GET, RequestMethod.POST, RequestMethod.PUT, RequestMethod.PATCH, RequestMethod.DELETE, RequestMethod.OPTIONS},
+//         allowCredentials = "false" // set true only if you use cookies
+// )
+@CrossOrigin(
+        origins = {"*"},
+       allowedHeaders = "*",
+        methods = {RequestMethod.GET, RequestMethod.POST, RequestMethod.PUT, RequestMethod.PATCH, RequestMethod.DELETE, RequestMethod.OPTIONS},
+        allowCredentials = "false" // set true only if you use cookies
+)
 /** use for local **/
 //@CrossOrigin(
 //       origins = {"http://localhost:4200"},
@@ -243,7 +250,7 @@ public class UserController {
     @PostMapping(ApiConstants.ASSIGN_SALES_TARGETS)
     public ResponseEntity<ApiResponse> assignBulkUserTargets(@RequestBody Map<String, List<SalesTarget>> requestData, @RequestHeader("User-Id") Integer userId) {
 
-        if(userService.getUserByUserId(userId).get(0).getRoleId() == roleService.getRoleIdByRoleName(AppConstants.ADMIN)) {
+        if(Objects.equals(userService.getUserByUserId(userId).getFirst().getRoleId(), roleService.getRoleIdByRoleName(ADMIN))) {
             try {
                 if (requestData.get("targets") != null && !requestData.get("targets").isEmpty()) {
                     return ResponseEntity.ok(new ApiResponse(true, "Sales targets assigned successfully", salesTargetDao.saveUserTargets(requestData.get("targets"))));

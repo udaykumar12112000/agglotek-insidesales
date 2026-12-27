@@ -65,8 +65,11 @@ public class ClientConvoServiceImpl implements IClientConvoService {
     }
 
     public List<ClientConvoDTO> getClientConvoDataByUserId(Integer userId) {
-//        List<Client> clients = clientRepository.findByUserId(userId); // userId filter
-        List<Client> clients = clientRepository.findByAssignedSalesUserId(userId);
+        if (userId == null) return new ArrayList<>();
+        List<Client> clients = clientRepository.findByAssignedSalesUserId(userId)
+                .stream()
+                .filter(c -> userId.equals(c.getAssignedSalesUserId()))
+                .collect(Collectors.toList());
         System.out.println("JAXX :: clients : "+clients);
         List<ClientConvoDTO> result = new ArrayList<>();
 
@@ -75,7 +78,7 @@ public class ClientConvoServiceImpl implements IClientConvoService {
             System.out.println("JAXX :: convos : "+convos);
             if (convos.isEmpty()) {
                 System.out.println("JAXX :: convos EMPTY : "+convos);
-                ClientConvoDTO dto = buildClientConvoDTO(client, userId, null);
+                ClientConvoDTO dto = buildClientConvoDTO(client, client.getAssignedSalesUserId(), null);
                 result.add(dto);
             } else {
                 System.out.println("JAXX :: convos NOT EMPTY : "+convos);
@@ -93,15 +96,22 @@ public class ClientConvoServiceImpl implements IClientConvoService {
         ClientConvoDTO dto = new ClientConvoDTO();
         dto.setClientId(client.getClientId());
         dto.setUserId(userId);
+        dto.setAssignedSalesUserId(client.getAssignedSalesUserId());
         dto.setName(client.getName());
-        dto.setCountry(client.getCountry());
-        dto.setStakeHolders(client.getStakeHolders());
-        dto.setAddress(client.getAddress());
-        dto.setTimeZone(client.getTimeZone());
-        dto.setClientType(client.getClientType());
         dto.setEmail(client.getEmail());
         dto.setPhoneNumber(client.getPhoneNumber());
+        dto.setAlterPhoneNumber(client.getAlterPhoneNumber());
+        dto.setClientType(client.getClientType());
+        dto.setTimeZone(client.getTimeZone());
         dto.setAvailableHrs(client.getAvailableHrs());
+        dto.setOurTime(client.getOurTime());
+        dto.setCountry(client.getCountry());
+        dto.setState(client.getState());
+        dto.setAddress(client.getAddress());
+        dto.setDetails(client.getDetails());
+        dto.setStakeHolders(client.getStakeHolders());
+        dto.setDateOfEntry(client.getDateOfEntry());
+        dto.setIsFabricator(client.getIsFabricator());
 
         if (convo != null) {
             try {

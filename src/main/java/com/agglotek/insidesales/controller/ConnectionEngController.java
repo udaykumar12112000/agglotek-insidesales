@@ -12,14 +12,15 @@ import java.util.List;
 
 
 @RestController
+// Use for deployment 
 @CrossOrigin(
-        origins = "http://localhost:4200",
-        allowedHeaders = {"Content-Type", "Authorization", "X-Requested-With"},
+        origins = {"*"},
+       allowedHeaders = "*",
         methods = {RequestMethod.GET, RequestMethod.POST, RequestMethod.PUT, RequestMethod.PATCH, RequestMethod.DELETE, RequestMethod.OPTIONS},
         allowCredentials = "false" // set true only if you use cookies
 )
 
-/** use for local **/
+/** use for local setup**/
 // @CrossOrigin(
 //        origins = {"http://localhost:4200"},
 //        allowedHeaders = "*"

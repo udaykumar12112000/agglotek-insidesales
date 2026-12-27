@@ -14,7 +14,9 @@ import java.util.Optional;
     public interface ClientRepository extends JpaRepository<Client, Integer> {
          List<Client> findByUserId(Integer userId);
 
-         List<Client> findByArchiveFalse();
+        boolean existsByNameIgnoreCase(String name);
+
+        List<Client> findByArchiveFalse();
 
          List<Client> findByArchiveTrue();
 
@@ -39,7 +41,8 @@ import java.util.Optional;
         List<Client> findByAssignedSalesUserIdIsNullAndArchiveFalse();
 
         // Case 3: get clients assigned to a user
-        List<Client> findByAssignedSalesUserId(Integer userId);
+        @Query(value = "SELECT * FROM clients WHERE assigned_sales_user_id = :userId", nativeQuery = true)
+        List<Client> findByAssignedSalesUserId(@Param("userId") Integer userId);
 
         List<Client> findByAssignedSalesUserIdAndArchiveFalse(Integer userId);
 
